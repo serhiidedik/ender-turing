@@ -146,7 +146,7 @@ export class UsersService {
     /**
      * Read User Me
      *
-     * Get current user.
+     * Get current user with the permissions of their role.
      */
     public static readUserMe<ThrowOnError extends boolean = true>(options?: Options<usersReadUserMeData, ThrowOnError>) {
         return (options?.client ?? client).get<usersReadUserMeResponses, unknown, ThrowOnError>({
@@ -364,6 +364,22 @@ export class ItemsService {
     }
 }
 
+export class MetricsService {
+    /**
+     * Read Metrics
+     *
+     * User and item counts.
+     */
+    public static readMetrics<ThrowOnError extends boolean = true>(options?: Options<metricsReadMetricsData, ThrowOnError>) {
+        return (options?.client ?? client).get<metricsReadMetricsResponses, unknown, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/metrics/',
+            ...options
+        });
+    }
+}
+
 export class PrivateService {
     /**
      * Create User
@@ -379,22 +395,6 @@ export class PrivateService {
                 'Content-Type': 'application/json',
                 ...options.headers
             }
-        });
-    }
-}
-
-export class MetricsService {
-    /**
-     * Read Metrics
-     *
-     * Aggregate counts for the metrics page.
-     */
-    public static readMetrics<ThrowOnError extends boolean = true>(options?: Options<metricsReadMetricsData, ThrowOnError>) {
-        return (options?.client ?? client).get<metricsReadMetricsResponses, unknown, ThrowOnError>({
-            responseType: 'json',
-            security: [{ scheme: 'bearer', type: 'http' }],
-            url: '/api/v1/metrics/',
-            ...options
         });
     }
 }

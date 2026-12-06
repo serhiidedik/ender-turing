@@ -234,10 +234,6 @@ export type UserCreate = {
      */
     is_active?: boolean;
     /**
-     * Role
-     */
-    role?: UserRole;
-    /**
      * Full Name
      */
     full_name?: string | null;
@@ -245,6 +241,7 @@ export type UserCreate = {
      * Password
      */
     password: string;
+    role?: UserRole;
 };
 
 /**
@@ -260,10 +257,6 @@ export type UserMePublic = {
      */
     is_active?: boolean;
     /**
-     * Role
-     */
-    role: UserRole;
-    /**
      * Full Name
      */
     full_name?: string | null;
@@ -271,6 +264,7 @@ export type UserMePublic = {
      * Id
      */
     id: string;
+    role: UserRole;
     /**
      * Created At
      */
@@ -294,10 +288,6 @@ export type UserPublic = {
      */
     is_active?: boolean;
     /**
-     * Role
-     */
-    role: UserRole;
-    /**
      * Full Name
      */
     full_name?: string | null;
@@ -305,6 +295,7 @@ export type UserPublic = {
      * Id
      */
     id: string;
+    role: UserRole;
     /**
      * Created At
      */
@@ -346,9 +337,6 @@ export type UserUpdate = {
      * Is Active
      */
     is_active?: boolean | null;
-    /**
-     * Role
-     */
     role?: UserRole | null;
     /**
      * Full Name
@@ -995,6 +983,22 @@ export type itemsUpdateItemResponses = {
 
 export type itemsUpdateItemResponse = itemsUpdateItemResponses[keyof itemsUpdateItemResponses];
 
+export type metricsReadMetricsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/metrics/';
+};
+
+export type metricsReadMetricsResponses = {
+    /**
+     * Successful Response
+     */
+    200: MetricsPublic;
+};
+
+export type metricsReadMetricsResponse = metricsReadMetricsResponses[keyof metricsReadMetricsResponses];
+
 export type privateCreateUserData = {
     body: PrivateUserCreate;
     path?: never;
@@ -1019,19 +1023,3 @@ export type privateCreateUserResponses = {
 };
 
 export type privateCreateUserResponse = privateCreateUserResponses[keyof privateCreateUserResponses];
-
-export type metricsReadMetricsData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/v1/metrics/';
-};
-
-export type metricsReadMetricsResponses = {
-    /**
-     * Successful Response
-     */
-    200: MetricsPublic;
-};
-
-export type metricsReadMetricsResponse = metricsReadMetricsResponses[keyof metricsReadMetricsResponses];
