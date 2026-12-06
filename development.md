@@ -77,6 +77,16 @@ Stop a locally running FastAPI server before starting the Compose backend becaus
 
 **Note**: The first time you start the stack, it might take a minute for all the services to be ready. To monitor it, use `docker compose logs`, or `docker compose logs backend` for the backend service.
 
+### Trying the Three Access Levels
+
+Users have a `role`: `admin` (manages users and their access), `manager` (views users and metrics, cannot change access) or `member` (own profile only). The role-to-permission map is `backend/app/core/permissions.py`. The `FIRST_SUPERUSER` from `.env` is an admin. With the stack running, create a demo manager and member (local development only, idempotent):
+
+```bash
+docker compose exec backend python -m app.seed_demo_users
+```
+
+Log in as `manager@example.com` or `member@example.com` with the `FIRST_SUPERUSER_PASSWORD` from `.env`.
+
 ## Mailpit
 
 [Mailpit](https://mailpit.axllent.org) captures emails sent during local development instead of delivering them. The local backend connects to it at `localhost:1025`, and the Compose backend connects to the `mailpit` service. Captured emails are available at <http://localhost:8025>.
