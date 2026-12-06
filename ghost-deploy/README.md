@@ -41,7 +41,7 @@ The script prints the blog URL, the admin URL (`/ghost`, behind Access) and the 
 ssh -o ProxyCommand='cloudflared access ssh --hostname %h' root@<SSH_HOSTNAME>
 # without cloudflared installed (mount a token dir, or every connection needs a new browser login):
 mkdir -p ~/.cloudflared-ssh
-ssh -o ProxyCommand='docker run --rm -i -v '"$HOME"'/.cloudflared-ssh:/home/nonroot/.cloudflared cloudflare/cloudflared:latest access ssh --hostname %h' root@<SSH_HOSTNAME>
+ssh -o ProxyCommand='docker run --rm -i --user '"$(id -u):$(id -g)"' -e HOME=/home/nonroot -v '"$HOME"'/.cloudflared-ssh:/home/nonroot/.cloudflared cloudflare/cloudflared:latest access ssh --hostname %h' root@<SSH_HOSTNAME>
 ```
 
 The first connection opens an Access login (your `ACCESS_EMAIL`); then your SSH key is used.

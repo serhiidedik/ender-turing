@@ -1,7 +1,7 @@
 locals {
   # Ghost listens on loopback; cloudflared runs with host networking.
-  ghost_origin = "http://localhost:2368"
-  ssh_origin   = "ssh://localhost:22"
+  ghost_origin = "http://127.0.0.1:2368"
+  ssh_origin   = "ssh://127.0.0.1:22"
 }
 
 # ---------------------------------------------------------------- secrets

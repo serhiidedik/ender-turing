@@ -24,7 +24,7 @@ write_files:
       ${indent(6, compose)}
 
 runcmd:
-  # Ubuntu 24.04 starts sshd via ssh.socket, which ignores ListenAddress: drop it.
+  # Use the plain ssh.service (not socket activation) so ListenAddress applies directly.
   - systemctl disable --now ssh.socket || true
   - systemctl enable ssh.service
   - systemctl restart ssh.service
