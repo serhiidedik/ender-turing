@@ -1,0 +1,14 @@
+{
+  "agentType": "devops",
+  "isBuiltIn": false,
+  "launchedWithDefaults": true,
+  "description": "Task 2: one-click Ghost deploy",
+  "toolUseId": "toolu_redacted_0052",
+  "spawnDepth": 1,
+  "requestShape": "background",
+  "requestNonInteractive": true,
+  "model": "claude-sonnet-5-5",
+  "pickedEffortModel": "claude-opus-5-5",
+  "modelNotNamed": true,
+  "finished": true
+}
