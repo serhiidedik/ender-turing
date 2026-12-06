@@ -1,0 +1,22 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+
+write_files:
+  - path: /opt/ghost/.env
+    permissions: "0600"
+    content: |
+      GHOST_URL=https://${blog_hostname}
+      DB_ROOT_PASSWORD=${db_root_password}
+      DB_PASSWORD=${db_password}
+      TUNNEL_TOKEN=${tunnel_token}
+  - path: /opt/ghost/compose.yaml
+    permissions: "0644"
+    content: |
+      ${indent(6, compose)}
+
+runcmd:
+  - systemctl enable --now docker
+  - docker compose --project-directory /opt/ghost up -d
