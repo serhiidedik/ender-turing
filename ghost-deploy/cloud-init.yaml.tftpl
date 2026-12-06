@@ -1,0 +1,32 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+
+write_files:
+  - path: /opt/ghost/.env
+    permissions: "0600"
+    content: |
+      GHOST_URL=https://${blog_hostname}
+      DB_ROOT_PASSWORD=${db_root_password}
+      DB_PASSWORD=${db_password}
+      TUNNEL_TOKEN=${tunnel_token}
+  - path: /etc/ssh/sshd_config.d/10-local.conf
+    permissions: "0644"
+    content: |
+      ListenAddress 127.0.0.1
+      PasswordAuthentication no
+      PermitRootLogin prohibit-password
+  - path: /opt/ghost/compose.yaml
+    permissions: "0644"
+    content: |
+      ${indent(6, compose)}
+
+runcmd:
+  # Use the plain ssh.service (not socket activation) so ListenAddress applies directly.
+  - systemctl disable --now ssh.socket || true
+  - systemctl enable ssh.service
+  - systemctl restart ssh.service
+  - systemctl enable --now docker
+  - docker compose --project-directory /opt/ghost up -d
