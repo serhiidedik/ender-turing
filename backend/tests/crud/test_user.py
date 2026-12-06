@@ -56,7 +56,7 @@ def test_create_user_with_role(db: Session) -> None:
     password = random_lower_string()
     user_in = UserCreate(email=email, password=password, role=UserRole.ADMIN)
     user = crud.create_user(session=db, user_create=user_in)
-    assert getattr(user, "role", None) == UserRole.ADMIN
+    assert user.role == UserRole.ADMIN
 
 
 def test_create_user_default_role_is_member(db: Session) -> None:
@@ -64,7 +64,7 @@ def test_create_user_default_role_is_member(db: Session) -> None:
     password = random_lower_string()
     user_in = UserCreate(email=username, password=password)
     user = crud.create_user(session=db, user_create=user_in)
-    assert getattr(user, "role", None) == UserRole.MEMBER
+    assert user.role == UserRole.MEMBER
 
 
 def test_get_user(db: Session) -> None:
