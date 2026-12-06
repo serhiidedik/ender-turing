@@ -6,6 +6,7 @@ from sqlmodel import Session
 
 from app.core.config import settings
 from app.core.permissions import UserRole
+from tests.utils.item import create_random_item
 from tests.utils.user import create_random_user, create_user_with_role
 from tests.utils.utils import random_email, random_lower_string
 
@@ -20,6 +21,14 @@ ENDPOINTS: dict[str, tuple[str, str, set[UserRole]]] = {
     "update_other_user": ("PATCH", "/users/{other}", {ADMIN}),
     "delete_other_user": ("DELETE", "/users/{other}", {ADMIN}),
     "read_metrics": ("GET", "/metrics/", {ADMIN, MANAGER}),
+    "read_other_item": ("GET", "/items/{item}", {ADMIN}),
+    "update_other_item": ("PUT", "/items/{item}", {ADMIN}),
+    "delete_other_item": ("DELETE", "/items/{item}", {ADMIN}),
+    "password_recovery_html": (
+        "POST",
+        "/password-recovery-html-content/{other_email}",
+        {ADMIN},
+    ),
 }
 
 
@@ -31,15 +40,17 @@ def test_role_endpoint_matrix(
     method, path, allowed = ENDPOINTS[endpoint]
     _, headers = create_user_with_role(client=client, db=db, role=role)
     other = create_random_user(db)
+    item = create_random_item(db)
     body: dict[str, Any] | None = None
     if endpoint == "create_user":
         body = {"email": random_email(), "password": random_lower_string()}
     elif endpoint == "update_other_user":
         body = {"full_name": "Changed Name"}
+    elif endpoint == "update_other_item":
+        body = {"title": "Changed Title"}
 
-    r = client.request(
-        method, f"{API}{path.format(other=other.id)}", headers=headers, json=body
-    )
+    url = path.format(other=other.id, item=item.id, other_email=other.email)
+    r = client.request(method, f"{API}{url}", headers=headers, json=body)
 
     assert r.status_code == (200 if role in allowed else 403), r.text
 
@@ -165,6 +176,26 @@ def test_signup_ignores_role_and_creates_member(client: TestClient) -> None:
     assert r.status_code == 200
     assert r.json().get("role") == "member"
     assert r.json()["is_active"] is True
+
+
+@pytest.mark.parametrize("field", ["role", "is_active", "email"])
+def test_explicit_null_on_required_user_field_is_rejected(
+    client: TestClient, db: Session, field: str
+) -> None:
+    _, admin_headers = create_user_with_role(client=client, db=db, role=ADMIN)
+    other = create_random_user(db)
+    r = client.patch(
+        f"{API}/users/{other.id}", headers=admin_headers, json={field: None}
+    )
+    assert r.status_code == 422, r.text
+
+
+def test_explicit_null_email_on_own_profile_is_rejected(
+    client: TestClient, db: Session
+) -> None:
+    _, headers = create_user_with_role(client=client, db=db, role=MEMBER)
+    r = client.patch(f"{API}/users/me", headers=headers, json={"email": None})
+    assert r.status_code == 422, r.text
 
 
 def test_invalid_token_gets_401(client: TestClient) -> None:
