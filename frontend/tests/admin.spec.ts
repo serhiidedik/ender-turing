@@ -17,6 +17,14 @@ test("Add User button is visible", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Add User" })).toBeVisible()
 })
 
+test("Admin sees row actions on another user's row", async ({ page }) => {
+  const email = randomEmail()
+  await createUser({ email, password: randomPassword() })
+  await page.goto("/admin")
+  const userRow = page.getByRole("row").filter({ hasText: email })
+  await expect(userRow.getByRole("button", { name: "Actions" })).toBeVisible()
+})
+
 test.describe("Admin user management", () => {
   test("Create a new user successfully", async ({ page }) => {
     await page.goto("/admin")
