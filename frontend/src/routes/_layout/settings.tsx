@@ -25,9 +25,8 @@ export const Route = createFileRoute("/_layout/settings")({
 
 function UserSettings() {
   const { user: currentUser } = useAuth()
-  // the backend forbids an admin deleting their own account
   const finalTabs =
-    currentUser?.role === "admin" ? tabsConfig.slice(0, 2) : tabsConfig
+    currentUser?.role === "admin" ? tabsConfig.slice(0, 3) : tabsConfig
 
   if (!currentUser) {
     return null
