@@ -28,6 +28,9 @@ services:
       - "127.0.0.1:2368:2368"
     environment:
       url: ${GHOST_URL}
+      # Access already limits /ghost to one email; no mail transport is configured,
+      # so the emailed new-device code could never arrive.
+      security__staffDeviceVerification: "false"
       database__client: mysql
       database__connection__host: db
       database__connection__user: ghost
@@ -40,7 +43,7 @@ services:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     network_mode: host
-    command: tunnel --no-autoupdate run
+    command: tunnel --no-autoupdate --metrics 127.0.0.1:20241 run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN}
 

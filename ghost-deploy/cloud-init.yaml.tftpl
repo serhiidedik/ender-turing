@@ -12,11 +12,21 @@ write_files:
       DB_ROOT_PASSWORD=${db_root_password}
       DB_PASSWORD=${db_password}
       TUNNEL_TOKEN=${tunnel_token}
+  - path: /etc/ssh/sshd_config.d/10-local.conf
+    permissions: "0644"
+    content: |
+      ListenAddress 127.0.0.1
+      PasswordAuthentication no
+      PermitRootLogin prohibit-password
   - path: /opt/ghost/compose.yaml
     permissions: "0644"
     content: |
       ${indent(6, compose)}
 
 runcmd:
+  # Ubuntu 24.04 starts sshd via ssh.socket, which ignores ListenAddress: drop it.
+  - systemctl disable --now ssh.socket || true
+  - systemctl enable ssh.service
+  - systemctl restart ssh.service
   - systemctl enable --now docker
   - docker compose --project-directory /opt/ghost up -d

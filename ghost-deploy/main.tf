@@ -52,7 +52,6 @@ resource "cloudflare_zero_trust_access_application" "ssh" {
   account_id = var.cloudflare_account_id
   name       = "${var.name}-ssh"
   type       = "self_hosted"
-  domain     = var.ssh_hostname
 
   destinations = [{ type = "public", uri = var.ssh_hostname }]
 
@@ -68,7 +67,6 @@ resource "cloudflare_zero_trust_access_application" "ghost_admin" {
   account_id = var.cloudflare_account_id
   name       = "${var.name}-admin"
   type       = "self_hosted"
-  domain     = "${var.blog_hostname}/ghost"
 
   destinations = [
     { type = "public", uri = "${var.blog_hostname}/ghost" },
@@ -83,6 +81,23 @@ resource "cloudflare_zero_trust_access_application" "ghost_admin" {
   }]
 }
 
+# Ghost's Content API is public by design (read-only key) and themes call it from
+# visitors' browsers (e.g. search), so it bypasses the /ghost admin app above.
+resource "cloudflare_zero_trust_access_application" "ghost_content_api" {
+  account_id = var.cloudflare_account_id
+  name       = "${var.name}-content-api"
+  type       = "self_hosted"
+
+  destinations = [{ type = "public", uri = "${var.blog_hostname}/ghost/api/content/*" }]
+
+  policies = [{
+    name       = "public content api"
+    decision   = "bypass"
+    precedence = 1
+    include    = [{ everyone = {} }]
+  }]
+}
+
 # DNS is created after Access so /ghost is never public, even briefly.
 resource "cloudflare_dns_record" "blog" {
   zone_id    = var.cloudflare_zone_id
@@ -91,7 +106,7 @@ resource "cloudflare_dns_record" "blog" {
   content    = "${cloudflare_zero_trust_tunnel_cloudflared.this.id}.cfargotunnel.com"
   proxied    = true
   ttl        = 1
-  depends_on = [cloudflare_zero_trust_access_application.ghost_admin]
+  depends_on = [cloudflare_zero_trust_access_application.ghost_admin, cloudflare_zero_trust_access_application.ghost_content_api]
 }
 
 resource "cloudflare_dns_record" "ssh" {
@@ -134,4 +149,10 @@ resource "hcloud_server" "ghost" {
   })
 
   depends_on = [cloudflare_zero_trust_tunnel_cloudflared_config.this]
+
+  # Re-running deploy.sh must never replace the server (it would drop the DB and
+  # content volumes). Change a running server over SSH instead.
+  lifecycle {
+    ignore_changes = [user_data, ssh_keys]
+  }
 }

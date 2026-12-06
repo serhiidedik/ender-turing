@@ -39,24 +39,40 @@ The script prints the blog URL, the admin URL (`/ghost`, behind Access) and the 
 
 ```
 ssh -o ProxyCommand='cloudflared access ssh --hostname %h' root@<SSH_HOSTNAME>
-# without cloudflared installed:
-ssh -o ProxyCommand='docker run --rm -i cloudflare/cloudflared:latest access ssh --hostname %h' root@<SSH_HOSTNAME>
+# without cloudflared installed (mount a token dir, or every connection needs a new browser login):
+mkdir -p ~/.cloudflared-ssh
+ssh -o ProxyCommand='docker run --rm -i -v '"$HOME"'/.cloudflared-ssh:/home/nonroot/.cloudflared cloudflare/cloudflared:latest access ssh --hostname %h' root@<SSH_HOSTNAME>
 ```
 
 The first connection opens an Access login (your `ACCESS_EMAIL`); then your SSH key is used.
+sshd listens on 127.0.0.1 only, with password login off, so SSH stays closed even if the
+firewall were detached.
 
 ## Destroy
 
 ```
-./destroy.sh        # asks to confirm on a terminal; --yes skips
+./destroy.sh        # asks to confirm; without a terminal it requires --yes
 ```
+
+If tunnel deletion fails because connections are still active, wait a minute and re-run it.
 
 ## Notes
 
 - Terraform state is local (`terraform.tfstate`, gitignored) and contains the tunnel token and
   DB passwords. Keep the directory private; run `destroy.sh` from the same directory.
-- Access on `/ghost` also covers `/ghost/api/content`; themes that call the content API from
-  the browser (some search widgets) would need an extra bypass app.
+- Re-running `deploy.sh` is safe: the server ignores changes to user-data and SSH keys
+  (otherwise Terraform would replace it and drop the posts and DB). To change the compose
+  file or config on a running server, edit `/opt/ghost` over SSH and run `docker compose up -d`.
+- The cloud-init user-data holds the tunnel token and DB passwords and is readable from the
+  server's metadata endpoint by anything running on the host. Accepted: the host runs only
+  these containers, and the same secrets are already in the compose environment.
+- Ghost staff device verification is off (`security__staffDeviceVerification=false`, per the
+  Ghost config docs): no mail transport is set (Hetzner blocks outbound SMTP on new projects),
+  so the emailed new-device code could never arrive. `/ghost` is limited to one email by
+  Access. To re-enable it, configure SMTP (`mail__*` env vars) first.
+- `/ghost/api/content/*` has its own Access app with a bypass policy: the Content API is
+  public by design (read-only key) and themes call it from visitors' browsers. Access picks
+  the most specific path; this was not verifiable without a live apply.
 - `cloudflared` is pulled as `:latest`; pin a tag for production.
 
 ## Verified / not verified

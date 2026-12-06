@@ -9,7 +9,8 @@ set -euo pipefail
 check_inputs
 export_tf_vars
 
-if [ "${1:-}" != "--yes" ] && [ -t 0 ]; then
+if [ "${1:-}" != "--yes" ]; then
+  [ -t 0 ] || { echo "No terminal: pass --yes to destroy without a prompt." >&2; exit 1; }
   read -r -p "Destroy the Ghost server, tunnel, Access apps and DNS records? Type 'destroy': " answer
   [ "$answer" = "destroy" ] || { echo "Aborted." >&2; exit 1; }
 fi
