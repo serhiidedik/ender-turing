@@ -50,7 +50,9 @@ test.describe("Member", () => {
 
     await page.goto("/admin")
     await expect(page).toHaveURL("/")
-    await expect(page.getByText("You don't have access to that page")).toBeVisible()
+    await expect(
+      page.getByText("You don't have access to that page"),
+    ).toBeVisible()
 
     await page.goto("/metrics")
     await expect(page).toHaveURL("/")
