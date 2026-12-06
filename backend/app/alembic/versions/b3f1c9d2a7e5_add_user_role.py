@@ -42,5 +42,7 @@ def downgrade():
         ),
     )
     op.execute('UPDATE "user" SET is_superuser = true WHERE role = \'admin\'')
+    # The original column had no server default; the one above only backfilled rows.
+    op.alter_column('user', 'is_superuser', server_default=None)
     op.drop_constraint('ck_user_role', 'user', type_='check')
     op.drop_column('user', 'role')

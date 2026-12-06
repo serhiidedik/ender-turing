@@ -1,7 +1,8 @@
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
-from pydantic import EmailStr
+from pydantic import EmailStr, field_validator
 from sqlalchemy import CheckConstraint, Column, String
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -39,10 +40,25 @@ class UserUpdate(SQLModel):
     full_name: str | None = Field(default=None, max_length=255)
     password: str | None = Field(default=None, min_length=8, max_length=128)
 
+    @field_validator("email", "is_active", "role")
+    @classmethod
+    def reject_explicit_null(cls, value: Any) -> Any:
+        # Omitted fields keep their value; an explicit null would hit NOT NULL.
+        if value is None:
+            raise ValueError("may be omitted, but not null")
+        return value
+
 
 class UserUpdateMe(SQLModel):
     full_name: str | None = Field(default=None, max_length=255)
     email: EmailStr | None = Field(default=None, max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def reject_explicit_null(cls, value: Any) -> Any:
+        if value is None:
+            raise ValueError("may be omitted, but not null")
+        return value
 
 
 class UpdatePassword(SQLModel):
